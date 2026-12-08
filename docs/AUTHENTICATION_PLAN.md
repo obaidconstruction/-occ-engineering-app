@@ -1,35 +1,21 @@
-# O.C.C Engineering App — Authentication
+# O.C.C Engineering App — Authentication Decision
 
-## Required sign-in methods
-- Google account (Gmail users sign in with their Google account)
-- Facebook
-- X (formerly Twitter)
-- Sign in with Apple (Apple ID; not a separate iCloud login)
+## Version 1.0 decision
+Sign-in is intentionally excluded from the first release, following the app owner's decision on 8 December 2026.
 
-## Recommended implementation
-Use Firebase Authentication as the identity provider, with provider-specific OAuth configuration. The app must not treat a decorative sign-in button as working authentication.
+- The app opens directly to Home.
+- No login or account-creation screen is required.
+- Google, Facebook, X/Twitter and Apple sign-in are not included in this version.
+- Firebase Authentication is not required or configured for this release.
+- No user passwords or account credentials are collected.
 
-## Required behavior
-- Require authentication before opening the main app.
-- Provide sign-in and account-creation entry points.
-- Persist the authenticated session securely and restore it on app launch.
-- Provide sign-out.
-- Handle cancellation, network errors, disabled providers, and account-linking conflicts clearly.
-- Link multiple providers to one Firebase user where possible, so one person does not accidentally create duplicate accounts.
-- Store only the minimum profile data needed (provider UID, display name, verified email if available, photo URL if available).
-- Never store provider passwords in the app.
-- Add privacy notice and account deletion flow before public release.
+## Why Firebase is deferred
+The current app focuses on offline engineering calculators, drawing previews and introductory learning content. These features do not require user accounts or a cloud backend.
 
-## External configuration still required
-The app owner must configure a Firebase project and enable each provider. Facebook requires a Meta developer app and OAuth redirect configuration. X requires an X developer app and OAuth credentials/redirect configuration. Apple sign-in requires Apple Developer configuration, service identifiers/keys, and the relevant app capability. Secrets must be kept out of source control.
+Firebase may be reconsidered only if a later release needs account-based cloud sync, remote databases, notifications or analytics. Any such change requires a separate product decision and privacy review.
 
-## Acceptance checks
-- Each enabled provider completes a real OAuth sign-in and returns a Firebase user.
-- A returning user remains signed in after app restart.
-- Sign-out returns to the sign-in screen.
-- Cancelled/failed sign-ins show a useful message without crashing.
-- Account linking is tested to avoid duplicate identities.
-- No provider is labelled “working” until its live configuration and device test pass.
+## Future considerations
+If account features are introduced later, implement real provider authentication (not decorative buttons), secure session handling, account linking, privacy notice, and account deletion. Do not label a provider as supported until its live configuration and device tests pass.
 
 ## Status
-Specification only. Provider buttons, OAuth credentials, Firebase setup, and device testing are not yet confirmed as implemented.
+No authentication provider or Firebase service is required for v1.0. The app must launch directly into its Home screen.
