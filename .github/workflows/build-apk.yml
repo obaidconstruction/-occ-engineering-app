@@ -28,7 +28,7 @@ jobs:
           fi
           mkdir -p app
           unzip -q "$ZIP_PATH" -d app
-          PROJECT_DIR="$(find app -type f -name pubspec.yaml -printf '%h\\n' | head -n 1)"
+          PROJECT_DIR="$(find app -type f -name pubspec.yaml -printf '%h\n' | head -n 1)"
           if [[ -z "$PROJECT_DIR" ]]; then
             echo "pubspec.yaml was not found in the extracted archive."
             exit 1
