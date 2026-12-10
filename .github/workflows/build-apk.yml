@@ -59,7 +59,9 @@ jobs:
           s = s.replace("Trust • Quality • Professionalism", "Trust Quality Professionalism")
 
           # Add a working light/dark theme toggle to the main app.
-          s = s.replace("  bool pashto = true;\\n  int tab = 0;", "  bool pashto = true;\\n  bool darkMode = false;\\n  int tab = 0;", 1)
+          s, count = re.subn(r"(?m)^  bool pashto = true;$", "  bool pashto = true;\\n  bool darkMode = false;", s, count=1)
+          if count != 1:
+              raise SystemExit("Could not insert darkMode state")
           old_theme = "    theme: ThemeData(useMaterial3: true, colorScheme: ColorScheme.fromSeed(seedColor: blue), scaffoldBackgroundColor: const Color(0xFFF6FAFD)),"
           new_theme = """    themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
             theme: ThemeData(useMaterial3: true, brightness: Brightness.light, colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: Brightness.light), scaffoldBackgroundColor: const Color(0xFFF6FAFD), appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: navy)),
