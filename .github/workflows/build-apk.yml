@@ -57,10 +57,30 @@ jobs:
                   raise SystemExit(f"Expected one Projects reference for pattern {pattern!r}; found {count}")
 
           s = s.replace("Trust • Quality • Professionalism", "Trust Quality Professionalism")
+
+          # Add a working light/dark theme toggle to the main app.
+          s = s.replace("  bool pashto = true;\\n  int tab = 0;", "  bool pashto = true;\\n  bool darkMode = false;\\n  int tab = 0;", 1)
+          old_theme = "    theme: ThemeData(useMaterial3: true, colorScheme: ColorScheme.fromSeed(seedColor: blue), scaffoldBackgroundColor: const Color(0xFFF6FAFD)),"
+          new_theme = """    themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
+            theme: ThemeData(useMaterial3: true, brightness: Brightness.light, colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: Brightness.light), scaffoldBackgroundColor: const Color(0xFFF6FAFD), appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: navy)),
+            darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: Brightness.dark), scaffoldBackgroundColor: const Color(0xFF101820), appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF172635), foregroundColor: Colors.white)),"""
+          if old_theme not in s:
+              raise SystemExit("Could not find original light theme definition")
+          s = s.replace(old_theme, new_theme, 1)
+          old_actions = "actions: [TextButton(onPressed: () => setState(() => pashto = !pashto), child: Text(pashto ? 'EN' : 'پښتو'))]"
+          new_actions = "actions: [IconButton(tooltip: t('روښانه/تیاره بڼه', 'Light/Dark mode'), onPressed: () => setState(() => darkMode = !darkMode), icon: Icon(darkMode ? Icons.light_mode : Icons.dark_mode)), TextButton(onPressed: () => setState(() => pashto = !pashto), child: Text(pashto ? 'EN' : 'پښتو'))]"
+          if old_actions not in s:
+              raise SystemExit("Could not find original app bar actions")
+          s = s.replace(old_actions, new_actions, 1)
+          s = s.replace("const Expanded(child: Text('O.C.C ENGINEERING', style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 15))),", "Expanded(child: Text('O.C.C ENGINEERING', style: TextStyle(color: darkMode ? Colors.white : navy, fontWeight: FontWeight.w900, fontSize: 15))),", 1)
+          s = s.replace("Widget _pageScaffold(BuildContext context,String title,Widget body)=>Scaffold(appBar:AppBar(title:Text(title),backgroundColor:Colors.white,foregroundColor:navy),body:body);", "Widget _pageScaffold(BuildContext context,String title,Widget body)=>Scaffold(appBar:AppBar(title:Text(title)),body:body);", 1)
+
           if "ProjectsPage" in s or "پروژې" in s or "'Projects'" in s:
               raise SystemExit("Projects service references remain in app source")
+          if "themeMode: darkMode ? ThemeMode.dark : ThemeMode.light" not in s or "Icons.dark_mode" not in s:
+              raise SystemExit("Light/dark theme toggle patch did not apply")
           p.write_text(s, encoding="utf-8")
-          print("Dart syntax repaired; Projects service removed; company slogan corrected.")
+          print("Dart syntax repaired; Projects service removed; slogan and light/dark theme corrected.")
           PY
 
       - name: Set up Java
