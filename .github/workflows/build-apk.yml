@@ -18,13 +18,50 @@ jobs:
 
       - name: Extract Flutter project
         run: |
-          ZIP_PATH="OCC_Engineering_App_Full_Services.zip.zip"
-          test -f "$ZIP_PATH"
           mkdir -p app_src
-          unzip -oq "$ZIP_PATH" -d app_src
+          unzip -oq OCC_Engineering_App_Full_Services.zip.zip -d app_src
           test -f app_src/pubspec.yaml
           test -f app_src/lib/main.dart
           test -f app_src/assets/occ_logo.png
+
+      - name: Repair Dart syntax and remove Projects service
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("app_src/lib/main.dart")
+          s = p.read_text(encoding="utf-8")
+          lines = s.splitlines()
+          fixed = []
+          for line in lines:
+              if any(name in line for name in ("class _Building3DPageState", "class _EngineeringToolsPageState", "class _ProjectsPageState")) and line.rstrip().endswith("));}}"):
+                  line = line.rstrip()[:-1]
+              fixed.append(line)
+          s = "\n".join(fixed) + "\n"
+
+          s, n = re.subn(
+              r"\s*: tab == 2\s*\? ProjectsPage\(pashto: pashto\)\s*: _ProfileTab\(pashto: pashto\),",
+              "\n                : _ProfileTab(pashto: pashto),", s)
+          if n != 1:
+              raise SystemExit(f"Could not remove Projects tab branch: {n}")
+
+          patterns = [
+              r"(?m)^\s*NavigationDestination\([^\n]*label: t\('پروژې', 'Projects'\)\),\n",
+              r"(?m)^\s*ProjectsPage\(pashto: pashto\),\n",
+              r"(?m)^\s*\[Icons\.apartment, t\('پروژې', 'Projects'\),[^\n]*\],\n",
+              r"(?m)^class ProjectsPage extends StatefulWidget\{[^\n]*\}\nclass _ProjectsPageState extends State<ProjectsPage>\{[^\n]*\}\n?",
+          ]
+          for pattern in patterns:
+              s, count = re.subn(pattern, "", s)
+              if count != 1:
+                  raise SystemExit(f"Expected one Projects reference for pattern {pattern!r}; found {count}")
+
+          s = s.replace("Trust • Quality • Professionalism", "Trust Quality Professionalism")
+          if "ProjectsPage" in s or "پروژې" in s or "'Projects'" in s:
+              raise SystemExit("Projects service references remain in app source")
+          p.write_text(s, encoding="utf-8")
+          print("Dart syntax repaired; Projects service removed; company slogan corrected.")
+          PY
 
       - name: Set up Java
         uses: actions/setup-java@v4
