@@ -85,6 +85,12 @@ jobs:
           print("Dart syntax repaired; Projects service removed; slogan and light/dark theme corrected.")
           PY
 
+      - name: Apply AR and interactive 3D source
+        run: python3 source-overrides/enable_ar.py app_src
+
+      - name: Apply updated app dependencies
+        run: cp source-overrides/pubspec.yaml app_src/pubspec.yaml
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -100,6 +106,22 @@ jobs:
       - name: Generate Android platform files
         working-directory: app_src
         run: flutter create --platforms=android --org com.obaidconstruction --project-name occ_engineering .
+
+      - name: Configure ARCore camera capability
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app_src/android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          if 'android.permission.CAMERA' not in s:
+              i = s.find('>')
+              s = s[:i+1] + '\n    <uses-permission android:name="android.permission.CAMERA" />' + s[i+1:]
+          if 'android.hardware.camera.ar' not in s:
+              s = s.replace('<application', '    <uses-feature android:name="android.hardware.camera.ar" android:required="false" />\n    <application', 1)
+          if 'com.google.ar.core' not in s:
+              s = s.replace('</application>', '        <meta-data android:name="com.google.ar.core" android:value="optional" />\n    </application>', 1)
+          p.write_text(s)
+          PY
 
       - name: Install dependencies
         working-directory: app_src
