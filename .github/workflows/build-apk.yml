@@ -94,8 +94,8 @@ jobs:
           s = p.read_text(encoding="utf-8")
           if "class OCCSplashGate" not in s:
               # Wrap the app's root child with a one-time animated brand intro.
-              s, n = re.subn(r"(MaterialApp\\s*\\()",
-                  r"\\1\\n    builder: (context, child) => OCCSplashGate(child: child ?? const SizedBox.shrink()),",
+              s, n = re.subn(r"(MaterialApp\s*\()",
+                  r"\1\n    builder: (context, child) => OCCSplashGate(child: child ?? const SizedBox.shrink()),",
                   s, count=1)
               if n != 1:
                   raise SystemExit("Could not locate root MaterialApp for splash animation")
