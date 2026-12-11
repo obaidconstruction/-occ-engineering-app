@@ -58,9 +58,8 @@ class _ARMeasurePageState extends State<ARMeasurePage> {
 
   Future<void> onPlaneTap(List<ARHitTestResult> hits) async {
     if (busy || points.length >= 2 || anchorManager == null) return;
-    final planeHits = hits.where((hit) => hit.type == ARHitTestResultType.plane);
-    if (planeHits.isEmpty) return;
-    final hit = planeHits.first;
+    if (hits.isEmpty) return;
+    final hit = hits.first;
     setState(() => busy = true);
     try {
       final anchor = ARPlaneAnchor(transformation: hit.worldTransform);
