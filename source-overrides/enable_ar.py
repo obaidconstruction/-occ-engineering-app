@@ -7,7 +7,7 @@ s = p.read_text(encoding="utf-8")
 
 s = s.replace(
     "import 'package:flutter/material.dart';",
-    "import 'package:flutter/material.dart';\nimport 'package:ar_flutter_plugin_plus/ar_flutter_plugin_plus.dart';\nimport 'package:vector_math/vector_math_64.dart' show Vector3;",
+    "import 'package:flutter/material.dart';\nimport 'package:ar_flutter_plugin_plus/ar_flutter_plugin_plus.dart';\nimport 'package:ar_flutter_plugin_plus/managers/ar_anchor_manager.dart';\nimport 'package:ar_flutter_plugin_plus/managers/ar_location_manager.dart';\nimport 'package:ar_flutter_plugin_plus/managers/ar_object_manager.dart';\nimport 'package:ar_flutter_plugin_plus/managers/ar_session_manager.dart';\nimport 'package:ar_flutter_plugin_plus/models/ar_anchor.dart';\nimport 'package:ar_flutter_plugin_plus/models/ar_hittest_result.dart';\nimport 'package:ar_flutter_plugin_plus/datatypes/config_planedetection.dart';\nimport 'package:vector_math/vector_math_64.dart' show Vector3;",
     1,
 )
 s = s.replace("CameraMeasurePage(pashto: pashto)", "ARMeasurePage(pashto: pashto)")
